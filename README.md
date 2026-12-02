@@ -179,6 +179,57 @@ accuracy. See [`docs/module2_wsd_status.md`](docs/module2_wsd_status.md).
 
 ---
 
+## Progress since Panel 1
+
+These results come from the 14-15 Nov runs. The code, result files and tests behind them are in the repository history up to commit `0cae793`; they were removed from the current branch, which keeps the Panel 1 implementation.
+
+| Component | Status |
+|---|---|
+| OET with XLM-R and partial fine-tuning (E0 to E4 experiment framework) | implemented and unit-tested; **results not in this repository yet** |
+| DravidianCodeMix Tamil, Malayalam, Kannada, comment-level sentiment with XLM-R | **trained and evaluated** on Kaggle (frozen encoder, 5 seeds, leakage-controlled official splits, heads saved) |
+| Aspect-level annotation pipeline (guidelines v0.2, strict validator, agreement report, adjudication package) | implemented; 250 reviews double-annotated |
+| Aspect-conditioned sentiment (XLM-R, top 2 layers) | **trained once** on 459 agreed-only examples (pipeline result, see limits) |
+| Aspect extraction (BIO tagging) | implemented and unit-tested; **not trained** (data below the size floors) |
+| Aspect chronological sequence / trajectory model | implemented and unit-tested; **not trained** (series floors not met) |
+| Product-level splits, leakage guards, data-readiness gates | implemented, tested, checked on the real data |
+| Shared Amazon + Dravidian multitask encoder | **design only**, no code |
+
+**DravidianCodeMix with XLM-R (comment-level; mean over 5 seeds).** Each comment is independent and
+has no timestamp, author or thread, so this is *not* a temporal result.
+
+| Setup, test language | Accuracy | 4-class macro-F1 | Majority-class macro-F1 |
+|---|---|---|---|
+| Tamil model | 0.467 | 0.392 ± 0.007 | 0.187 |
+| Malayalam model | 0.498 | 0.433 ± 0.008 | 0.150 |
+| Kannada model | 0.495 | 0.437 ± 0.016 | 0.173 |
+| Joint model, on Tamil / Malayalam / Kannada | 0.471 / 0.464 / 0.498 | 0.397 / 0.380 / 0.399 | same |
+
+MIXED is the hardest class (F1 0.09 to 0.29). One joint head is no better than per-language heads
+and is worse for Malayalam and Kannada. These numbers use a different protocol from the Panel 1
+Tamil row above (official splits with overlaps removed, not sliding windows), so they are not a
+like-for-like improvement over it.
+
+**Aspect-conditioned sentiment.** One seed: validation accuracy 0.784 / macro-F1 0.332, test accuracy
+0.851 / macro-F1 0.388. Only POSITIVE and NEGATIVE are learned (NEUTRAL and MIXED score 0 F1), and the
+validation and test sets (74 and 67 examples) are below the project's 100-example floor, so treat it as a
+pipeline result.
+
+**Annotation agreement** (two annotators, spans matched at overlap 0.5): Wave 1, 195 reviews, span F1 0.76,
+category kappa 0.91, sentiment kappa 0.98, span-type kappa 0.82; pilot, 48 reviews, span F1 0.65, category
+kappa 0.78. The 394 Wave 1 disagreements are archived, not adjudicated.
+
+**Data-readiness gates.** The pipeline refuses to train when the data is too small, and the thresholds were
+not lowered: aspect extraction was skipped (6 validation and 8 test mentions against floors of 100) and the
+aspect trajectory model is blocked (17 test series against a floor of 20 on the default product split).
+
+**Not claimed:** any temporal opinion-evolution result for Tamil, Malayalam or Kannada, a trained aspect
+extractor or aspect trajectory model, a trained joint Amazon + Dravidian model, gold-standard aspect labels,
+or an improvement of E4 over the Panel 1 model (no E4 result is in this repository).
+
+The training runs were done on a Kaggle GPU; nothing was trained on a laptop.
+
+---
+
 ## Modules 7–9 — evaluation, multilingual and LLM (implemented, full runs pending)
 
 | Module | What it is | Code | Status |
